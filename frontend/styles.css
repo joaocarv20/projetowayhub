@@ -378,8 +378,22 @@ td.mono, .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font
   .modal { padding: 22px 18px; }
 }
 
+/* Botão "Ver no celular": só existe no computador; abre o app numa moldura de celular */
+.phone-toggle { display: none; }
+#phone-demo { position: fixed; inset: 0; z-index: 100; background: rgba(5, 30, 18, .72); display: flex; flex-direction: column; }
+.phone-demo-bar { display: flex; align-items: center; gap: 14px; padding: 12px 20px; color: #fff; }
+.phone-demo-bar span { flex: 1; opacity: .75; font-size: 14px; }
+.phone-demo-bar button { border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; background: #fff; color: var(--green-700); cursor: pointer; }
+.phone-stage { flex: 1; display: grid; place-items: center; overflow: auto; }
+.phone-frame { width: 375px; height: 812px; border-radius: 46px; background: #111; box-shadow: 0 0 0 10px #111, 0 18px 40px rgba(0, 0, 0, .4); position: relative; overflow: hidden; }
+.phone-frame::before { content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 24px; background: #111; border-radius: 14px; z-index: 2; }
+.phone-frame iframe { width: 375px; height: 812px; border: 0; border-radius: 46px; background: #fff; display: block; }
+
 /* Computador: a área do motorista ganha menu lateral no lugar da barra inferior */
 @media (min-width: 900px) {
+  .phone-toggle { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px dashed var(--green-500); border-radius: 12px; background: var(--green-50); color: var(--green-700); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .phone-toggle .i { line-height: 1; }
+  .phone-toggle .ico-line { width: 22px; height: 22px; display: block; }
   #app:has(.bottom-nav) { padding-left: 232px; }
   .bottom-nav { top: 0; right: auto; width: 232px; display: flex; flex-direction: column; gap: 24px; padding: 22px 14px; border-top: 0; border-right: 1px solid var(--line); }
   .nav-brand { display: block; padding: 0 8px; }

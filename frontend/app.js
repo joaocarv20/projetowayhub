@@ -146,6 +146,7 @@ const icons = {
   search: icon(`<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>`),
   compass: icon(`<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>`),
   card: icon(`<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 10h3M15 13h3"/>`),
+  phone: icon(`<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>`),
   logout: icon(`<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>`),
   camera: icon(`<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>`),
   box: icon(`<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>`),
@@ -332,9 +333,25 @@ function driverNav(active) {
   const items = [["buscar", icons.search, "Buscar"], ["viagens", icons.compass, "Viagens"], ["documentos", icons.card, "Veículo"]];
   return `<div class="bottom-nav"><div class="nav-brand">${brand}</div><nav>
     ${items.map(([k, i, l]) => `<a href="#/motorista/${k}" class="${active === k ? "active" : ""}"><span class="i">${i}</span>${l}</a>`).join("")}
+    ${window.self === window.top ? `<button type="button" class="phone-toggle" onclick="openPhoneView()"><span class="i">${icons.phone}</span>Ver no celular</button>` : ""}
     <a href="#" onclick="logout();return false"><span class="i">${icons.logout}</span>Sair</a>
   </nav></div>`;
 }
+
+// Versão celular dentro da versão computador: o mesmo app numa moldura 375 × 812 (o iframe já entra logado, mesmo localStorage).
+function openPhoneView() {
+  if (document.getElementById("phone-demo")) return;
+  const start = location.hash.startsWith("#/motorista/") ? location.hash : "#/motorista/buscar";
+  const el = document.createElement("div");
+  el.id = "phone-demo";
+  el.innerHTML = `<div class="phone-demo-bar"><strong>Versão celular</strong><span>375 × 812 · tudo funciona aqui dentro</span>
+      <button type="button" onclick="closePhoneView()">Fechar ✕</button></div>
+    <div class="phone-stage"><div class="phone-frame"><iframe src="/${start}" title="WayHub no celular"></iframe></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector(".phone-frame").style.zoom = Math.min(1, (innerHeight - 96) / 850);
+}
+function closePhoneView() { document.getElementById("phone-demo")?.remove(); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePhoneView(); });
 
 async function viewDriverDocs() {
   app.innerHTML = `<div class="m-shell">
