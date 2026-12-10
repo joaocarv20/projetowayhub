@@ -1,7 +1,0 @@
-streamlit>=1.50
-mysql-connector-python>=8.4
-pandas
-numpy
-scikit-learn
-python-dotenv
-opencv-python-headless

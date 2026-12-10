@@ -1,77 +1,136 @@
-# 🚚 WayHub
-"BlaBlaCar de pedidos" entre centros logísticos. Python + Streamlit + MySQL (Workbench) + IA (scikit-learn).
+# WayHub · Plataforma + WayHub AI
+
+Projeto semestral · Isadora Marques Gonçalves · João Pedro Propércio · Bruno Ambrósio
+
+O projeto tem duas partes que funcionam juntas:
+
+- **WayHub** (a plataforma): "carona de cargas" entre Centros Logísticos, inspirada na BlaBlaCar. Um centro publica
+  pedidos, um motorista que já vai viajar entre duas cidades leva esses pedidos e recebe uma pequena taxa por eles.
+- **WayHub AI** (o núcleo inteligente): modelo de **Aprendizado de Máquina Supervisionado** que prevê em quantos dias
+  um pacote chega ao destino. Ele é servido pela API do WayHub e usado na tela **Previsão de prazo** do painel do Centro.
+
+> Hoje o prazo de entrega é definido no chute: tabelas fixas, intuição ou dias "por garantia".
+> O WayHub AI aprende com entregas reais e erra **81% menos** que o prazo prometido atualmente.
+
+## Entrega 2 · Modelo supervisionado e validação
+
+| O que foi pedido | Onde está |
+|---|---|
+| Modelos supervisionados treinados e justificados | [ml/train.py](ml/train.py) · relatório, seção 3 |
+| Separação de treino, validação e teste sem vazamento | Divisão **temporal** pela data de postagem · relatório, seção 2 |
+| Métricas e justificativa da principal | MAE (principal), ME, RMSE e % de atraso · relatório, seção 4 |
+| Comparação com a linha de base do Ciclo 1 | B0–B3 contra os modelos · relatório, seção 5 |
+| Análise de erros, limitações e sobreajuste | Por região, distância e mês, importância das variáveis · relatório, seções 6 e 7 |
+| Aplicação web consumindo o modelo por API | `POST /api/predict/transit` + tela **Previsão de prazo** |
+
+**Relatório completo:** [ml/reports/relatorio.md](ml/reports/relatorio.md) (gráficos em [ml/reports/figs/](ml/reports/figs/))
+
+### Resultado no teste (jun–ago/2018, meses que o modelo nunca viu)
+
+| Modelo | MAE (dias) | Observação |
+|---|---|---|
+| B0 · prazo prometido pela loja (método atual) | 12,84 | erro defensivo: promete ~12 dias a mais |
+| B1 · média geral | 5,45 | |
+| B2 · média por par de estados | 4,54 | |
+| B3 · regressão linear | 3,50 | melhor linha de base |
+| Random Forest | 3,19 | |
+| **Gradient Boosting (escolhido)** | **2,49** | **29% menos erro que a melhor linha de base** |
+
+Além do tempo esperado, o modelo calcula um **prazo seguro** (quantil de 90%). Com ele, **96%** das entregas chegam
+dentro do prazo prometendo em média **12,4 dias**, contra 18,3 dias do método atual (94% no prazo).
+
+![Erro médio por modelo](ml/reports/figs/01_mae_modelos.png)
+
+**Dados:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+(Kaggle). São ~100 mil compras reais de 2016 a 2018, e 94.703 entregas sobraram após a limpeza.
+
+## Estrutura
+
+```
+backend/            API Flask + SQLite (regras, autenticação, rota de previsão)
+  app.py            rotas da API e entrega do site
+  rules.py          taxa da carona, mínimo de R$ 5,00, prazo de 40 min, códigos
+  predictor.py      carrega o modelo treinado e faz a previsão
+  seed.py           dados de demonstração
+  tests/            testes automatizados
+frontend/           site (HTML/CSS/JS puro): app do motorista e painel do centro
+ml/                 WayHub AI
+  features.py       variáveis do modelo (compartilhado entre treino e API)
+  train.py          treino, validação, comparação com as linhas de base, relatório
+  models/           modelo treinado (transit_model.joblib)
+  reports/          relatório, métricas (metrics.json) e gráficos
+  data/             CSVs da Olist (não incluídos, veja abaixo)
+docs/ARQUITETURA.md modelo de dados, regras de negócio e rotas da API
+```
 
 ## Como rodar
-1. `pip install -r requirements.txt`
-2. No **MySQL Workbench**, execute **nesta ordem** (⚡):
-   1. `database/schema.sql` — cria o banco e as tabelas (*apaga o banco `wayhub` antigo e recria do zero*);
-   2. `database/dados_treino_exemplo.sql` — 800 entregas fictícias para a IA treinar (tabela `historico_entregas`);
-   3. `database/dados_ficticios.sql` — *(opcional, para demonstração)* 13 centros, 20 motoristas, 155 caronas e ~600 pedidos fictícios. Logins: `centro01@wayhub.test` … `motorista01@wayhub.test`, senha `123456`.
-3. Abra o `.env` e coloque a senha do seu MySQL em `WAYHUB_DB_PASSWORD` (modelo em `.env.example`).
-4. `streamlit run app.py` — na primeira abertura a IA é treinada (alguns segundos).
 
-## Fluxo para testar
-1. Cadastre **2 centros logísticos** (CNPJ válido, cidades diferentes) e **1 motorista** (entra direto, sem aprovação).
-2. Centro A: cadastre pedidos (retirada daqui a 40+ min) para o centro B — o card mostra a previsão da IA.
-3. Motorista: filtre, selecione pedidos (mín. R$ 5,00, mesma rota) e **solicite a carona** → aparece o código de retirada.
-4. Centro A → *Acompanhamento*: digite o código de retirada → **Em andamento**. O motorista ganha o código de entrega.
-5. Centro B → *Acompanhamento*: digite o código de entrega → **Encerrado** e taxa **paga**.
+Requisitos: Python 3.10 ou mais recente (testado no 3.14).
 
-## Estrutura de pastas e função de cada arquivo
-| Pasta / arquivo | Função |
+```bash
+pip install -r backend/requirements.txt
+```
+
+```bash
+cd backend
+python seed.py        # dados de demonstração (centros, motorista e pedidos)
+python app.py         # abre em http://localhost:5000
+```
+
+O modelo treinado já vem em `ml/models/`, então **não é preciso treinar** para usar a aplicação.
+
+Contas demo (senha `wayhub123`):
+
+| Perfil | E-mail |
 |---|---|
-| `app.py` | Entrada: conecta ao banco, treina a IA ao iniciar e abre a tela de cada perfil |
-| `config/settings.py` | Configurações: banco (.env), prazos, taxa mínima, cidades e parâmetros da IA |
-| `database/connection.py` | Conexão com o MySQL (`query`, `execute`, `transaction`) |
-| `database/schema.sql` | Cria o banco e as tabelas no Workbench |
-| `domain/usuarios.py` | POO: `Usuario` (abstrata) → `Motorista`, `CentroLogistico`; `Veiculo` |
-| `domain/pedidos.py` | POO: `Pedido` e `CalculadoraTaxa` (valor pago ao motorista) |
-| `services/logistica.py` | Regras: carona, códigos, status, pagamento, expiração, tempo médio, sugestões |
-| `ml/geografia.py` | Coordenadas das cidades e distância estimada em km |
-| `ml/preparacao_dados.py` | Lê `historico_entregas` + entregas encerradas do MySQL e monta as variáveis da IA |
-| `ml/treinamento.py` | Treina o Random Forest e grava `data/metricas_modelo.json` |
-| `ml/visao.py` | Visão computacional (OpenCV): mede o produto por fotos sobre uma folha A4 (de cima + deitado de lado para a altura) e estima o peso pela descrição |
-| `ml/previsao.py` | `PrevisorEntrega`: prevê o tempo (em horas) de um ou vários pedidos |
-| `ml/gerar_dados_exemplo.py` | Gera `dados_treino_exemplo.sql` e `entregas_historico.csv` (mesmos dados **fictícios**) |
-| `database/dados_treino_exemplo.sql` | Insere 800 entregas fictícias em `historico_entregas` (troque pelas reais) |
-| `database/gerar_dados_ficticios.py` | Gera o `dados_ficticios.sql` (centros, motoristas, caronas e pedidos fictícios) |
-| `database/dados_ficticios.sql` | Popula o banco para demonstração (rode depois do schema) |
-| `data/entregas_historico.csv` | Os **mesmos** 800 dados de treino em CSV (para Excel, Python ou importar no Workbench) |
-| `ui/tema.py` | Visual estilo BlaBlaCar |
-| `ui/login_view.py` · `centro_view.py` · `motorista_view.py` | Telas de login/cadastro, do centro e do motorista |
-| `utils/helpers.py` | Validações, formatação (R$, telefone, dias) e senha criptografada |
+| Centro Logístico | `hub.anapolis@wayhub.com`, `hub.goiania@wayhub.com`, `hub.brasilia@wayhub.com` … |
+| Motorista | `motorista@wayhub.com` (veículo e documentos já aprovados) |
 
-## Base de treino da IA — tabela `historico_entregas` (no Workbench)
-Cada linha é **uma entrega já realizada**. Colunas:
+Os pedidos de demonstração vencem em até 3 dias. Para recriá-los, apague `backend/data/wayhub.db` e rode `python seed.py` de novo.
 
-| Coluna | Exemplo | Observação |
+### Demonstração da previsão (Machine Learning)
+
+1. Entre como `hub.anapolis@wayhub.com` e abra **Previsão de prazo**.
+2. O CEP de origem já vem preenchido com o do centro. Informe um CEP de destino, por exemplo `01310-100` (São Paulo) ou `69005-000` (Manaus).
+3. Clique em **Prever prazo**. A tela mostra o tempo esperado, o prazo seguro e a média histórica da rota.
+
+A mesma previsão pode ser feita direto pela API:
+
+```bash
+curl -X POST http://localhost:5000/api/predict/transit -H "Content-Type: application/json" -d "{\"origin_cep\":\"75110-000\",\"dest_cep\":\"69005-000\",\"weight_kg\":1,\"height_cm\":20,\"width_cm\":20,\"length_cm\":20}"
+```
+
+### Treinar o modelo de novo (opcional)
+
+1. Baixe o dataset da Olist no Kaggle (link acima) e extraia os CSVs em `ml/data/`.
+2. Rode o treino. Leva cerca de 2 minutos e regenera o modelo, o relatório e os gráficos:
+
+```bash
+cd ml
+python train.py
+```
+
+### Roteiro de teste da carona (WayHub)
+
+1. Entre como **motorista**, busque *Anápolis ➔ Goiânia*, adicione pedidos até passar de R$ 5,00 e clique em **Confirmar carona**. Anote o **Código 1**.
+2. Em outra janela anônima, entre como `hub.anapolis@wayhub.com` → **Acompanhamento**. O pedido aparece como *Solicitado*. Valide o Código 1 e o status muda para *Em Andamento*.
+3. No app do motorista (**Viagens**), o **Código 2** aparece.
+4. Entre como o centro de destino (ex.: `hub.goiania@wayhub.com`) e valide o Código 2. O status vira *Encerrado* e o pagamento é liberado.
+
+## Testes
+
+```bash
+cd backend
+python -m unittest discover tests
+```
+
+São 25 testes: regras de negócio, o fluxo completo da carona, a previsão de prazo, a estimativa por foto e proteções de segurança.
+
+## Variáveis de ambiente
+
+| Variável | Padrão | Uso |
 |---|---|---|
-| `cidade_origem` | `Anápolis - GO` | Igual ao nome da lista de cidades do sistema (`config/settings.py`) |
-| `cidade_destino` | `Goiânia - GO` | idem |
-| `distancia_km` | `60.5` | Pode ficar `NULL`: o sistema estima pela localização das cidades |
-| `peso_kg` | `0.5` | |
-| `altura_cm`, `comprimento_cm`, `largura_cm` | `10`, `20`, `15` | O volume é calculado sozinho |
-| `retirado_em` | `2026-03-10 09:30:00` | |
-| `entregue_em` | `2026-03-11 14:00:00` | |
-
-**Como alimentar (Workbench):**
-- Rode `database/dados_treino_exemplo.sql` para carregar 800 entregas **fictícias** (o CSV `data/entregas_historico.csv` tem os mesmos dados) (só para o protótipo funcionar).
-- Para os dados reais, use `INSERT` ou clique com o direito na tabela → **Table Data Import Wizard** e importe um CSV com esses nomes de coluna.
-- Para trocar tudo pelos reais: `DELETE FROM historico_entregas;` e importe de novo.
-
-O sistema calcula sozinho o tempo em **horas** (`entregue_em − retirado_em`), o dia da semana e a hora da retirada.
-A previsão é **sempre mostrada em dias** ("até 1 dia", "até 2 dias"...).
-
-Como a IA aprende (**aprendizado contínuo / autossupervisionado**): cada entrega encerrada no WayHub vira, sozinha,
-um novo exemplo de treino — o próprio sistema registra a retirada e a entrega, então o tempo real é o "gabarito".
-Sempre que uma entrega é encerrada (ou a tabela `historico_entregas` muda), a IA se retreina automaticamente,
-juntando `historico_entregas` com as entregas encerradas. Não existe botão de retreinar. Entregas do WayHub com menos de 30 min são consideradas testes e não treinam a IA.
-O erro médio do último treino fica em `data/metricas_modelo.json`.
-
-## Rodar no Windows 10/11 (notebook da apresentação)
-1. **Copie a pasta inteira** por pendrive/zip (não por Git: o `.env` não vai pelo Git). Não precisa copiar `__pycache__`.
-2. Instale o **Python 3.12** (python.org) marcando **"Add python.exe to PATH"**.
-3. Instale o **MySQL Server 8.4 + MySQL Workbench** (MySQL Installer). Na senha do `root`, use **a mesma do `.env`** (ou troque o `.env`).
-4. No Workbench do notebook, rode na ordem: `schema.sql` → `dados_treino_exemplo.sql` → `dados_ficticios.sql`.
-5. Dê dois cliques em **`INSTALAR_WINDOWS.bat`** (uma vez, com internet).
-6. Para abrir: **`INICIAR_WAYHUB.bat`** → abre `http://localhost:8501`. Se o Firewall perguntar, pode permitir.
+| `WAYHUB_SECRET` | `dev-secret-troque-em-producao` | Assina o JWT e as URLs de documentos. **Troque em produção.** |
+| `WAYHUB_DB` | `backend/data/wayhub.db` | Caminho do banco |
+| `WAYHUB_STORAGE` | `backend/data/private_storage` | Pasta privada de uploads |
+| `PORT` | `5000` | Porta HTTP |
