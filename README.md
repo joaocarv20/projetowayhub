@@ -88,6 +88,27 @@ Contas demo (senha `wayhub123`):
 
 Os pedidos de demonstração vencem em até 3 dias. Para recriá-los, apague `backend/data/wayhub.db` e rode `python seed.py` de novo.
 
+### Como rodar no Mac (e Linux)
+
+Use o Terminal. As diferenças para o Windows: o comando é `python3`, o Python do Homebrew exige um ambiente virtual e,
+no macOS, a porta 5000 costuma estar ocupada pelo "Receptor AirPlay", então use a **5001**.
+
+```bash
+git clone https://github.com/joaocarv20/projetowayhub.git
+cd projetowayhub
+python3 --version                  # precisa ser 3.10 ou mais novo
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend
+python3 seed.py                    # dados de demonstração
+PORT=5001 python3 app.py           # abre em http://localhost:5001
+```
+
+Nas próximas vezes, basta `source .venv/bin/activate`, depois `cd backend` e `PORT=5001 python3 app.py`.
+Se o `pip` falhar no `scikit-learn`, o Python está velho demais: instale o 3.12 ou mais novo (python.org ou `brew install python`).
+As contas demo e a senha são as mesmas da tabela acima. Se enviar o projeto por zip em vez do GitHub, não inclua `backend/data/`, `.venv` nem `__pycache__`, porque o `seed.py` recria o banco.
+
 ### Demonstração da previsão (Machine Learning)
 
 1. Entre como `hub.anapolis@wayhub.com` e abra **Previsão de prazo**.
