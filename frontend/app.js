@@ -181,19 +181,19 @@ function viewLogin() {
       ${routeArt}
       ${brand}
       <div class="login-pitch">
-        <h2>Cada viagem com espaço livre vira uma entrega.</h2>
-        <p>Caronas de pedidos entre Centros Logísticos, com motoristas que já estão na estrada.</p>
+        <h2>Cada viagem com espaço livre vira uma entrega</h2>
+        <p>Caronas de pedidos entre Centros Logísticos, com motoristas que já estão na estrada</p>
         <ul class="login-points">
-          <li>${icons.hub}<div><strong>Centros Logísticos</strong><span>Publique pedidos e acompanhe cada entrega.</span></div></li>
-          <li>${icons.route}<div><strong>Motoristas</strong><span>Leve cargas na rota que você já vai fazer.</span></div></li>
-          <li>${icons.clock}<div><strong>WayHub AI</strong><span>Prazos previstos a partir de entregas reais.</span></div></li>
+          <li>${icons.hub}<div><strong>Centros Logísticos</strong><span>Publique pedidos e acompanhe cada entrega</span></div></li>
+          <li>${icons.route}<div><strong>Motoristas</strong><span>Leve cargas na rota que você já vai fazer</span></div></li>
+          <li>${icons.clock}<div><strong>WayHub AI</strong><span>Prazos previstos a partir de entregas reais</span></div></li>
         </ul>
       </div>
     </aside>
     <main class="login-main"><div class="login-panel">
       <div class="login-mobile-brand">${brand}</div>
       <h1>Entrar na sua conta</h1>
-      <p class="login-sub">Escolha seu perfil e informe seus dados de acesso.</p>
+      <p class="login-sub">Escolha seu perfil e informe seus dados de acesso</p>
       <div class="segmented" id="role" role="group" aria-label="Perfil de acesso">
         <button type="button" data-role="hub">${icons.hub}<span>Centro Logístico<small>Publicar pedidos</small></span></button>
         <button type="button" data-role="driver">${icons.truck}<span>Motorista<small>Levar cargas</small></span></button>
@@ -295,7 +295,7 @@ function viewRegisterHub() {
   bindSubmit(form, async () => {
     const data = await api("/api/auth/register/hub", { method: "POST", body: formData(form) });
     session.set(data.token, data.role);
-    toast("Centro Logístico cadastrado!", "success");
+    toast("Centro Logístico cadastrado", "success");
     location.hash = "#/centro/pedidos";
   });
 }
@@ -355,7 +355,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePhone
 
 async function viewDriverDocs() {
   app.innerHTML = `<div class="m-shell">
-    <header class="m-header slim">${brand}<h1>Veículo e documentos</h1><p>Segurança para centros e motoristas.</p></header>
+    <header class="m-header slim">${brand}<h1>Veículo e documentos</h1><p>Segurança para centros e motoristas</p></header>
     <div class="m-body flat" id="body"><div class="empty">Carregando…</div></div>
   </div>${driverNav("documentos")}`;
   let me, docs;
@@ -416,7 +416,7 @@ async function viewDriverDocs() {
     for (const [k, val] of [...fd.entries()]) if (val instanceof File && !val.name) fd.delete(k);
     if (!third.checked) fd.delete("owner_id");
     await api("/api/driver/onboarding", { method: "POST", form: fd });
-    toast("Cadastro concluído! Você já pode buscar cargas.", "success");
+    toast("Cadastro concluído. Você já pode buscar cargas", "success");
     location.hash = "#/motorista/buscar";
   });
 }
@@ -426,7 +426,7 @@ const searchState = { origin: "", destination: "", date: "", time: "", results: 
 async function viewDriverSearch() {
   const s = searchState;
   app.innerHTML = `<div class="m-shell">
-    <header class="m-header">${brand}<h1>Para onde você vai?</h1><p>Leve pedidos entre Centros Logísticos e ganhe na sua viagem.</p></header>
+    <header class="m-header">${brand}<h1>Para onde você vai?</h1><p>Leve pedidos entre Centros Logísticos e ganhe na sua viagem</p></header>
     <div class="m-body">
       <form class="search-card" id="sf" style="position:relative">
         <div class="search-row"><span class="dot"></span><input name="origin" list="cities" placeholder="Saindo de (cidade)" value="${esc(s.origin)}" autocomplete="off"></div>
@@ -583,7 +583,7 @@ async function confirmTrip() {
   try {
     const r = await api("/api/driver/trips", { method: "POST", body: { order_ids: [...s.selected.keys()] } });
     s.selected.clear();
-    const m = modal(`<h2>Carona solicitada!</h2>
+    const m = modal(`<h2>Carona solicitada</h2>
       <p class="muted">Ganho previsto: <strong>${money(r.total_fee_cents)}</strong>. Na coleta, informe ao atendente o código abaixo:</p>
       <div class="otp-box"><div class="lbl">Código 1 · Retirada</div><div class="otp">${esc(r.pickup_code)}</div></div>
       <button class="btn block" id="ok">Ver minhas viagens</button>`);
@@ -596,7 +596,7 @@ async function confirmTrip() {
 
 async function viewDriverTrips() {
   app.innerHTML = `<div class="m-shell">
-    <header class="m-header slim">${brand}<h1>Minhas viagens</h1><p>Códigos de retirada e entrega.</p></header>
+    <header class="m-header slim">${brand}<h1>Minhas viagens</h1><p>Códigos de retirada e entrega</p></header>
     <div class="m-body flat" id="body"><div class="empty">Carregando…</div></div>
   </div>${driverNav("viagens")}`;
   const load = async () => {
@@ -667,7 +667,7 @@ async function viewHubOrders() {
   const localIso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
   app.innerHTML = hubShell("pedidos", `
-    <div class="h-title"><div><h1>Cadastro de pedidos</h1><p class="muted" style="margin:4px 0 0">Publique volumes para motoristas que já vão fazer o trajeto.</p></div></div>
+    <div class="h-title"><div><h1>Cadastro de pedidos</h1><p class="sub">Publique volumes para motoristas que já vão fazer o trajeto</p></div></div>
     <div class="h-cols">
       <form class="panel" id="f">
         <h2>Novo pedido</h2>
@@ -781,7 +781,7 @@ let monitorFilter = "all";
 async function viewHubMonitoring() {
   try { await loadHub(); } catch (e) { return toast(e.message, "error"); }
   app.innerHTML = hubShell("acompanhamento", `
-    <div class="h-title"><div><h1>Acompanhamento e histórico</h1><p class="muted" style="margin:4px 0 0">Operações ativas e encerradas · atualização automática.</p></div></div>
+    <div class="h-title"><div><h1>Acompanhamento e histórico</h1><p class="sub">Operações ativas e encerradas · atualização automática</p></div></div>
     <form class="validate" id="vf">
       <div class="txt"><strong>Validar código do motorista</strong><p>Código 1 libera a carga (Em Andamento) · Código 2 confirma a entrega (Encerrado + pagamento).</p></div>
       <input name="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off" required>
@@ -804,7 +804,7 @@ async function viewHubMonitoring() {
       <div class="stat requested"><div class="n">${count("requested")}</div><div class="l">Solicitado</div></div>
       <div class="stat in_progress"><div class="n">${count("in_progress")}</div><div class="l">Em Andamento</div></div>
       <div class="stat closed"><div class="n">${count("closed")}</div><div class="l">Encerrado</div></div>
-      <div class="stat"><div class="n" style="font-size:22px;padding-top:6px">${money(paid)}</div><div class="l">Taxas pagas (saída)</div></div>`;
+      <div class="stat"><div class="n sm">${money(paid)}</div><div class="l">Taxas pagas (saída)</div></div>`;
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.f === monitorFilter));
     const list = rows.filter((r) => monitorFilter === "all" || r.direction === monitorFilter);
     const table = document.getElementById("table");
@@ -863,7 +863,7 @@ async function viewHubPrediction() {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   app.innerHTML = hubShell("previsao", `
-    <div class="h-title"><div><h1>Previsão de prazo de entrega</h1><p class="muted" style="margin:4px 0 0">Modelo de Machine Learning treinado com ~95 mil entregas reais (Olist, 2016–2018).</p></div></div>
+    <div class="h-title"><div><h1>Previsão de prazo de entrega</h1><p class="sub">Modelo de Machine Learning treinado com ~95 mil entregas reais (Olist, 2016–2018)</p></div></div>
     <div class="h-cols">
       <form class="panel" id="f">
         <h2>Dados do envio</h2>
